@@ -100,7 +100,7 @@
 				<configuration>
 					<to>
 <!--						<image>prateekarya100/${project.artifactId}:ms</image>-->
-						<image>prateekarya100/${project.artifactId}:s12</image>
+						<image>prateekarya100/${project.artifactId}:s13</image>
 					</to>
 				</configuration>
 			</plugin>

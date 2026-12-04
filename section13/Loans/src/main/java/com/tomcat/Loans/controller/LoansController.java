@@ -197,7 +197,7 @@ public class LoansController {
 
     private static final AtomicInteger retryCounter = new AtomicInteger(-1);
 
-    @GetMapping(value = "/contact-loans-support-team")
+    @GetMapping(value = "/contact-info")
     public ResponseEntity<ContactInfoLoansDevTeam> contactLoanDevTeam(){
         int attempt = retryCounter.incrementAndGet();
         log.error("🔥 Retry attempt {} → invoked contact-info of loans", attempt);

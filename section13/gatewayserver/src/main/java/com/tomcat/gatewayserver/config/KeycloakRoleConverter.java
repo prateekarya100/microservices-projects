@@ -25,7 +25,7 @@ public class KeycloakRoleConverter implements Converter<Jwt, AbstractAuthenticat
             authorities.addAll(
                     roles.stream()
                             .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                            .collect(Collectors.toList())
+                            .toList()
             );
         }
 

@@ -281,7 +281,7 @@ public class CardsController {
 
 
 
-    @GetMapping(value = "/contact-cards-support-team")
+    @GetMapping(value = "/contact-info")
     public ResponseEntity<ContactInfoCardsDevTeam> contactCardDevTeam(){
         return ResponseEntity.status(HttpStatus.OK)
                 .body(contactDevTeamInfo);

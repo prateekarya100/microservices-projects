@@ -1,3 +1,6 @@
+
+name: eazybank-microservices
+
 services:
 
   keycloak:
@@ -8,6 +11,8 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: "tomcat"
       KC_BOOTSTRAP_ADMIN_PASSWORD: "tomcat"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
     command: "start-dev"
     extends:
       file: common-config.yml
@@ -26,7 +31,7 @@ services:
       - ../observability/loki/loki-config.yaml:/etc/loki/config.yaml
     depends_on:
       minio:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: [ "CMD", "/usr/bin/loki", "-health" ]
       start_period: 30s
@@ -55,7 +60,7 @@ services:
       retries: 5
     depends_on:
       minio:
-        condition: service_healthy
+        condition: service_started
     networks:
       <<: *loki-dns
 
@@ -74,14 +79,9 @@ services:
       service: network-deploy-service
 
   minio:
-    image: minio/minio
-    entrypoint:
-      - sh
-      - -euc
-      - |
-        mkdir -p /data/loki-data && \
-        mkdir -p /data/loki-ruler && \
-        minio server /data
+    image: cgr.dev/chainguard/minio:latest
+    user: "0:0"
+    command: [ "server", "/data" ]
     environment:
       - MINIO_ROOT_USER=loki
       - MINIO_ROOT_PASSWORD=supersecret
@@ -91,11 +91,6 @@ services:
       - 9000
     volumes:
       - ./.data/minio:/data
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
-      interval: 15s
-      timeout: 20s
-      retries: 5
     extends:
       file: common-config.yml
       service: network-deploy-service
@@ -343,7 +338,7 @@ services:
   # ========== STAGE 2: CONFIG SERVER ==========
 
   configserver:
-    image: prateekarya100/configserver:s12
+    image: prateekarya100/configserver:s13
     container_name: configserver-ms
     ports:
       - "8071:8071"
@@ -370,7 +365,7 @@ services:
   # ========== STAGE 3: SERVICE DISCOVERY ==========
 
   eureka:
-    image: prateekarya100/eureka:s12
+    image: prateekarya100/eureka:s13
     container_name: eureka-ms
     ports:
       - "8761:8761"
@@ -395,7 +390,7 @@ services:
   # ========== STAGE 4: MICROSERVICES ==========
 
   accounts:
-    image: prateekarya100/accounts:s12
+    image: prateekarya100/accounts:s13
     container_name: accounts-ms
       #    --------------------------------------------------------------------------
       #    NO need to expose service individually by port mapping instead they
@@ -429,7 +424,7 @@ services:
       service: microservice-configserver-config
 
   cards:
-    image: prateekarya100/cards:s12
+    image: prateekarya100/cards:s13
     container_name: cards-ms
       #    --------------------------------------------------------------------------
       #    NO need to expose service individually by port mapping instead they
@@ -463,7 +458,7 @@ services:
       service: microservice-configserver-config
 
   loans:
-    image: prateekarya100/loans:s12
+    image: prateekarya100/loans:s13
     container_name: loans-ms
     #    --------------------------------------------------------------------------
     #    NO need to expose service individually by port mapping instead they
@@ -499,7 +494,7 @@ services:
   # ========== STAGE 5: GATEWAY ==========
 
   gatewayserver:
-    image: prateekarya100/gatewayserver:s12
+    image: prateekarya100/gatewayserver:s13
     container_name: gatewayserver-ms
     ports:
       - "8072:8072"
@@ -507,6 +502,8 @@ services:
       SPRING_APPLICATION_NAME: gatewayserver
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_TIMEOUT: 1s
+      SPRING_DATA_REDIS_CONNECT-TIMEOUT: 2s
       OTEL_SERVICE_NAME: "gatewayserver"
       JAVA_TOOL_OPTIONS: "-javaagent:/app/libs/opentelemetry-javaagent-1.27.0.jar"
       #      OTEL_EXPORTER_OTLP_ENDPOINT: http://localhost:4318 [latest version]
@@ -528,3 +525,6 @@ services:
 networks:
   eazybank:
     driver: bridge
+volumes:
+  grafana-lgtm-data:
+  keycloak_data:
