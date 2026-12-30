@@ -522,6 +522,20 @@ services:
       file: common-config.yml
       service: microservice-configserver-config
 
+  message:
+    image: prateekarya100/message:s13
+    container_name: message-ms
+    environment:
+      SPRING_APPLICATION_NAME: message
+      OTEL_SERVICE_NAME: "message"
+      JAVA_TOOL_OPTIONS: ""   # no OpenTelemetry agent jar in this image
+    depends_on:
+      rabbit:
+        condition: service_healthy
+    extends:
+      file: common-config.yml
+      service: microservice-base-config
+
 networks:
   eazybank:
     driver: bridge

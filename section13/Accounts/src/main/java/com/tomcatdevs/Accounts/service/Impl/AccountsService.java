@@ -1,10 +1,7 @@
 package com.tomcatdevs.Accounts.service.Impl;
 
 import com.tomcatdevs.Accounts.constants.AccountsConstants;
-import com.tomcatdevs.Accounts.dto.AccountStatusRequest;
-import com.tomcatdevs.Accounts.dto.AccountStatusResponse;
-import com.tomcatdevs.Accounts.dto.AccountsDto;
-import com.tomcatdevs.Accounts.dto.CustomerDto;
+import com.tomcatdevs.Accounts.dto.*;
 import com.tomcatdevs.Accounts.enums.AccountStatus;
 import com.tomcatdevs.Accounts.exception.AccountOperationException;
 import com.tomcatdevs.Accounts.exception.CustomerAlreadyExistsException;
@@ -18,18 +15,21 @@ import com.tomcatdevs.Accounts.repository.CustomerRepository;
 import com.tomcatdevs.Accounts.service.IAccountsService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class AccountsService implements IAccountsService {
 
     private AccountsRepository accountsRepository;
     private CustomerRepository customerRepository;
-
+    private StreamBridge streamBridge;
 
 
     /**
@@ -47,7 +47,15 @@ public class AccountsService implements IAccountsService {
             customer.setCreatedBy(AccountsConstants.EXECUTIVE);
             Customer savedCustomer = customerRepository.save(customer);
             Accounts accountDetails=accountsRepository.save(createNewCustomerAccount(savedCustomer));
+            sendCommunication(accountDetails,savedCustomer);
         }
+    }
+
+    public void sendCommunication(Accounts accounts,Customer customer){
+      var accountsMsgDto =  new AccountsMsgDto(accounts.getAccountNumber(),customer.getName(),customer.getEmail(),customer.getMobileNumber());
+      log.info("sending communication request for the details:{}",accountsMsgDto);
+      var result = streamBridge.send("sendCommunication-out-0",accountsMsgDto);
+      log.info("Is the communication request successfully triggered?:{}",result);
     }
 
     /**
@@ -200,6 +208,20 @@ public class AccountsService implements IAccountsService {
                 "Account is " + account.getStatus().name().toLowerCase();
 
         return new AccountStatusResponse(account.getAccountNumber().toString(), account.getStatus().name(), message, LocalDateTime.now());
+    }
+
+    @Override
+    public boolean updateCommunicationStatus(Long accountNumber) {
+        boolean isUpdated = false;
+        if(accountNumber!=null){
+            Accounts accounts = accountsRepository.findById(accountNumber).orElseThrow(
+                    ()-> new ResourceNotFoundException("accounts","account number : ",accountNumber.toString())
+            );
+            accounts.setCommunicationSw(true);
+            accountsRepository.save(accounts);
+            isUpdated=true;
+        }
+        return isUpdated;
     }
 
     private void validateAccountNotFrozen(Accounts account) {

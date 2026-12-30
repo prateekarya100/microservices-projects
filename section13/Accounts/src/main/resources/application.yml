@@ -38,11 +38,22 @@ spring:
     port: 5672
     username: guest
     password: guest
+    connection-timeout: 10s
 
   cloud:
+
     openfeign:
       circuitbreaker:
         enabled: true
+    function:
+      definition: updateCommunication
+    stream:
+      bindings:
+        sendCommunication-out-0:
+          destination: send-communication
+        updateCommunication-in-0:
+          destination: communication-sent
+          group: ${spring.application.name}
 
 management:
   endpoints:
@@ -99,6 +110,7 @@ logging:
     com.tomcatdevs.Accounts: DEBUG
   pattern:
     level: "%5p [${spring.application.name:},traceId=%X{traceId:-},spanId=%X{spanId:-}]"
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
 
 resilience4j.circuitbreaker:
   configs:

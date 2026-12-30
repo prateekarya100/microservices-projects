@@ -21,4 +21,5 @@ public interface IAccountsService {
     AccountStatusResponse freezeAccount(AccountStatusRequest request);
     AccountStatusResponse unfreezeAccount(AccountStatusRequest request);
     AccountStatusResponse getAccountStatus(String accountNumber);
+    boolean updateCommunicationStatus(Long accountNumber);
 }

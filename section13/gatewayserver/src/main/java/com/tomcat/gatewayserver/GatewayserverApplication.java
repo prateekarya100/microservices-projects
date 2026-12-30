@@ -38,10 +38,15 @@ public class GatewayserverApplication {
 								.addResponseHeader("X-ResponseTime", LocalDateTime.now().toString())
 								.addRequestHeader("X-Gateway", "EazyBank-GW")
 								.addRequestParameter("source", "gateway")
-								.circuitBreaker(c -> c
-										.setName("accountsCircuitBreaker")
-										.setFallbackUri("forward:/contact-support")
-								)
+                                .circuitBreaker(c -> c
+                                        .setName("accountsCircuitBreaker")
+                                        .setFallbackUri("forward:/contact-support")
+                                )
+                                .retry(retryConfig -> retryConfig
+                                        .setRetries(3)
+                                        .setMethods(HttpMethod.GET)
+                                        .setBackoff(Duration.ofMillis(100), Duration.ofMillis(1000), 2, true)
+                                )
 						)
 						.uri("lb://ACCOUNTS")   // ✅ uppercase
 				)
@@ -52,10 +57,15 @@ public class GatewayserverApplication {
 						.filters(f -> f
 								.rewritePath("/eazybank/cards/(?<segment>.*)", "/${segment}")
 								.addResponseHeader("X-ResponseTime", LocalDateTime.now().toString())
-								.circuitBreaker(c -> c
-										.setName("cardsCircuitBreaker")
-										.setFallbackUri("forward:/contact-cards-support-team")
-								)
+                                .circuitBreaker(c -> c
+                                        .setName("cardsCircuitBreaker")
+                                        .setFallbackUri("forward:/contact-cards-support-team")
+                                )
+                                .retry(retryConfig -> retryConfig
+                                        .setRetries(3)
+                                        .setMethods(HttpMethod.GET)
+                                        .setBackoff(Duration.ofMillis(100), Duration.ofMillis(1000), 2, true)
+                                )
 						)
 						.uri("lb://CARDS")     // ✅ uppercase
 				)

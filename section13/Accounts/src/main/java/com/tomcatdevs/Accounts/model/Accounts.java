@@ -26,4 +26,7 @@ public class Accounts extends BaseEntity {
     private LocalDateTime frozenAt;
     private String frozenBy;
 
+    @Column(name = "communication_sw")
+    private Boolean communicationSw;
+
 }

@@ -14,6 +14,7 @@ create table if not exists accounts(
     account_number int primary key auto_increment,
     account_type varchar(100) not null,
     branch_address varchar(100) not null,
+    communication_sw BOOLEAN,
     created_at date not null,
     created_by varchar(100) not null,
     updated_at date default null,

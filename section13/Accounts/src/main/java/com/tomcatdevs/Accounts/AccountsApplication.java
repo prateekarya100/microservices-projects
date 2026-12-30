@@ -25,11 +25,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 				contact = @Contact(
 						name = "Prateek Arya",
 						email = "prateekarya100@gmail.com",
-						url = "https://tomcatdevs.blogspot.com/"
+						url = "https://tomcatdevs.com/"
 			),
 				license = @License(
 						name = "Apache Tomcat 2.0",
-						url = "https://tomcatdevs.blogspot.com/"
+						url = "https://tomcatdevs.com/"
 				)
 		),
 		externalDocs = @ExternalDocumentation(

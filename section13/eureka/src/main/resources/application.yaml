@@ -34,3 +34,13 @@ eureka:
     register-with-eureka: false
     service-url:
       defaultZone: http://localhost:8761/eureka/  # hardcoded works best for dev
+
+logging:
+  level:
+    com.tomcat.Loans: DEBUG
+    org:
+      springframework:
+        web: DEBUG
+  pattern:
+    level: "%5p [${spring.application.name:},traceId=%X{traceId:-},spanId=%X{spanId:-}]"
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
